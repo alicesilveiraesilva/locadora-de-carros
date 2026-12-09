@@ -7,6 +7,7 @@ from carro import Carro
 from locacao import Locacao
 from pagamento import Pagamento
 from armazenamento import salvar_dados, carregar_dados
+from excecoes import LocadoraError
 
 
 # Listas que armazenam os objetos durante a execução
@@ -67,6 +68,7 @@ def carregar_cadastros():
         locacao = Locacao.de_dicionario(
             dados, cliente, carro, funcionario
         )
+
         locacoes.append(locacao)
 
     # O histórico de pagamentos é carregado como dicionários
@@ -463,8 +465,11 @@ def menu():
             else:
                 print("Opção inválida. Tente novamente.")
 
+        except LocadoraError as erro:
+            print(f"Erro na operação: {erro}")
+
         except ValueError as erro:
-            print(f"Entrada inválida ou operação não permitida: {erro}")
+            print(f"Entrada inválida: {erro}")
 
         except OSError as erro:
             print(f"Erro ao acessar os arquivos: {erro}")
