@@ -1,0 +1,20 @@
+[
+    {
+        "nome": "João Santos",
+        "cpf": "12345678900",
+        "matricula": "H001",
+        "cargo": "Atendente"
+    },
+    {
+        "nome": "Lubianka Baltar",
+        "cpf": "01234567899",
+        "matricula": "M001",
+        "cargo": "Atendente"
+    },
+    {
+        "nome": "Miguel Fernandez",
+        "cpf": "02103104155",
+        "matricula": "H002",
+        "cargo": "Gerente"
+    }
+]

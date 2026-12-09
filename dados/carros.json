@@ -1,0 +1,47 @@
+[
+    {
+        "marca": "Chevrolet",
+        "modelo": "Classic ls",
+        "ano": 2015,
+        "cor": "Cinza",
+        "placa": "PCJ0101",
+        "valor_diaria": 80.0,
+        "disponivel": true
+    },
+    {
+        "marca": "BYD",
+        "modelo": "Dolphin",
+        "ano": 2026,
+        "cor": "Azul",
+        "placa": "ABC1234",
+        "valor_diaria": 250.0,
+        "disponivel": true
+    },
+    {
+        "marca": "Fiat",
+        "modelo": "Uno",
+        "ano": 2021,
+        "cor": "Branco",
+        "placa": "JYO9799",
+        "valor_diaria": 130.0,
+        "disponivel": true
+    },
+    {
+        "marca": "Renault",
+        "modelo": "Duster",
+        "ano": 2024,
+        "cor": "bege",
+        "placa": "ADE1144",
+        "valor_diaria": 180.0,
+        "disponivel": true
+    },
+    {
+        "marca": "Nissan",
+        "modelo": "Grand Livina",
+        "ano": 2011,
+        "cor": "bege",
+        "placa": "ARH1105",
+        "valor_diaria": 95.0,
+        "disponivel": true
+    }
+]

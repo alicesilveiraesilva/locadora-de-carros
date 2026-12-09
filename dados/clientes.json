@@ -1,0 +1,14 @@
+[
+    {
+        "nome": "José Paulo Lima",
+        "cpf": "98765432100",
+        "telefone": "81999887744",
+        "email": "jpl@gmail.com"
+    },
+    {
+        "nome": "Lys Rodrigues",
+        "cpf": "04603313000",
+        "telefone": "81999897699",
+        "email": "as0204@gmail.com"
+    }
+]

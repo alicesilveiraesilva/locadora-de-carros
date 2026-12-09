@@ -1,0 +1,12 @@
+[
+    {
+        "cliente_cpf": "98765432100",
+        "carro_placa": "PCJ0101",
+        "funcionario_cpf": "12345678900",
+        "data_locacao": "2026-12-09",
+        "dias": 5,
+        "data_prevista": "2026-12-14",
+        "status": "Finalizada",
+        "valor_total": 550.0
+    }
+]
