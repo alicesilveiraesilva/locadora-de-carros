@@ -2,35 +2,46 @@
 from datetime import date, datetime
 
 from cliente import Cliente
+from funcionario import Funcionario
 from carro import Carro
 from locacao import Locacao
+from pagamento import Pagamento
 from armazenamento import salvar_dados, carregar_dados
 
 
 # Listas que armazenam os objetos durante a execução
 clientes = []
+funcionarios = []
 carros = []
 locacoes = []
+pagamentos = []
 
 
 def carregar_cadastros():
-    """Carrega clientes, carros e locações dos arquivos JSON."""
+    """Carrega os registros dos arquivos JSON."""
 
     dados_clientes = carregar_dados("clientes.json")
+    dados_funcionarios = carregar_dados("funcionarios.json")
     dados_carros = carregar_dados("carros.json")
     dados_locacoes = carregar_dados("locacoes.json")
+    dados_pagamentos = carregar_dados("pagamentos.json")
 
     clientes.clear()
+    funcionarios.clear()
     carros.clear()
     locacoes.clear()
+    pagamentos.clear()
 
     for dados in dados_clientes:
         clientes.append(Cliente.de_dicionario(dados))
 
+    for dados in dados_funcionarios:
+        funcionarios.append(Funcionario.de_dicionario(dados))
+
     for dados in dados_carros:
         carros.append(Carro.de_dicionario(dados))
 
-    # Reconstrói as locações e seus relacionamentos
+    # Reconstrói os relacionamentos das locações
     for dados in dados_locacoes:
         cliente = next(
             (c for c in clientes if c.cpf == dados["cliente_cpf"]),
@@ -42,27 +53,56 @@ def carregar_cadastros():
             None
         )
 
+        cpf_funcionario = dados.get("funcionario_cpf")
+
+        funcionario = next(
+            (f for f in funcionarios if f.cpf == cpf_funcionario),
+            None
+        )
+
         if cliente is None or carro is None:
-            print("Aviso: uma locação possui cliente ou carro não encontrado.")
+            print("Aviso: locação com cliente ou carro não encontrado.")
             continue
 
-        locacao = Locacao.de_dicionario(dados, cliente, carro)
+        locacao = Locacao.de_dicionario(
+            dados, cliente, carro, funcionario
+        )
         locacoes.append(locacao)
+
+    # O histórico de pagamentos é carregado como dicionários
+    pagamentos.extend(dados_pagamentos)
 
 
 def salvar_clientes():
-    dados = [cliente.para_dicionario() for cliente in clientes]
-    salvar_dados("clientes.json", dados)
+    salvar_dados(
+        "clientes.json",
+        [cliente.para_dicionario() for cliente in clientes]
+    )
+
+
+def salvar_funcionarios():
+    salvar_dados(
+        "funcionarios.json",
+        [funcionario.para_dicionario() for funcionario in funcionarios]
+    )
 
 
 def salvar_carros():
-    dados = [carro.para_dicionario() for carro in carros]
-    salvar_dados("carros.json", dados)
+    salvar_dados(
+        "carros.json",
+        [carro.para_dicionario() for carro in carros]
+    )
 
 
 def salvar_locacoes():
-    dados = [locacao.para_dicionario() for locacao in locacoes]
-    salvar_dados("locacoes.json", dados)
+    salvar_dados(
+        "locacoes.json",
+        [locacao.para_dicionario() for locacao in locacoes]
+    )
+
+
+def salvar_pagamentos():
+    salvar_dados("pagamentos.json", pagamentos)
 
 
 def cadastrar_cliente():
@@ -97,6 +137,44 @@ def listar_clientes():
 
     for cliente in clientes:
         print(cliente.exibir_dados())
+
+
+def cadastrar_funcionario():
+    print("\n--- CADASTRO DE FUNCIONÁRIO ---")
+
+    nome = input("Nome: ").strip()
+    cpf = input("CPF: ").strip()
+    matricula = input("Matrícula: ").strip()
+    cargo = input("Cargo: ").strip()
+
+    if not nome or not cpf or not matricula or not cargo:
+        print("Todos os campos são obrigatórios.")
+        return
+
+    if any(f.cpf == cpf for f in funcionarios):
+        print("Já existe um funcionário com esse CPF.")
+        return
+
+    if any(f.matricula == matricula for f in funcionarios):
+        print("Essa matrícula já está cadastrada.")
+        return
+
+    funcionario = Funcionario(nome, cpf, matricula, cargo)
+    funcionarios.append(funcionario)
+
+    salvar_funcionarios()
+    print("Funcionário cadastrado com sucesso!")
+
+
+def listar_funcionarios():
+    print("\n--- FUNCIONÁRIOS CADASTRADOS ---")
+
+    if not funcionarios:
+        print("Nenhum funcionário cadastrado.")
+        return
+
+    for funcionario in funcionarios:
+        print(funcionario.exibir_dados())
 
 
 def cadastrar_carro():
@@ -148,6 +226,10 @@ def realizar_locacao():
         print("Cadastre pelo menos um cliente primeiro.")
         return
 
+    if not funcionarios:
+        print("Cadastre pelo menos um funcionário primeiro.")
+        return
+
     if not any(carro.disponivel for carro in carros):
         print("Não existem carros disponíveis.")
         return
@@ -164,6 +246,22 @@ def realizar_locacao():
 
     if cliente is None:
         print("Cliente não encontrado.")
+        return
+
+    print("\nFuncionários responsáveis:")
+    listar_funcionarios()
+
+    cpf_funcionario = input(
+        "\nDigite o CPF do funcionário responsável: "
+    ).strip()
+
+    funcionario = next(
+        (f for f in funcionarios if f.cpf == cpf_funcionario),
+        None
+    )
+
+    if funcionario is None:
+        print("Funcionário não encontrado.")
         return
 
     print("\nCarros disponíveis:")
@@ -185,7 +283,9 @@ def realizar_locacao():
 
     dias = int(input("Quantos dias deseja alugar? "))
 
-    locacao = Locacao(cliente, carro_escolhido, dias)
+    locacao = Locacao(
+        cliente, carro_escolhido, dias, funcionario
+    )
 
     locacoes.append(locacao)
 
@@ -250,15 +350,61 @@ def registrar_devolucao():
 
     resultado = locacao.devolver_carro(data_devolucao)
 
+    # Cria o registro do pagamento
+    pagamento = Pagamento(
+        locacao,
+        resultado["valor_aluguel"],
+        resultado["multa"],
+        resultado["comissao"]
+    )
+
+    pagamentos.append(pagamento.para_dicionario())
+
     salvar_locacoes()
     salvar_carros()
+    salvar_pagamentos()
 
     print("\n--- RESUMO DA DEVOLUÇÃO ---")
     print(f"Dias de atraso: {resultado['dias_atraso']}")
     print(f"Valor do aluguel: R$ {resultado['valor_aluguel']:.2f}")
     print(f"Multa: R$ {resultado['multa']:.2f}")
+    print(f"Comissão: R$ {resultado['comissao']:.2f}")
     print(f"Valor total: R$ {resultado['valor_total']:.2f}")
+    print("Pagamento registrado no histórico.")
     print("Carro devolvido e disponível para nova locação!")
+
+
+def consultar_comissoes():
+    print("\n--- HISTÓRICO DE COMISSÕES ---")
+
+    if not pagamentos:
+        print("Nenhum pagamento registrado.")
+        return
+
+    for funcionario in funcionarios:
+        total = sum(
+            pagamento["comissao"]
+            for pagamento in pagamentos
+            if pagamento.get("funcionario_cpf") == funcionario.cpf
+        )
+
+        print(
+            f"{funcionario.nome} | "
+            f"Matrícula: {funcionario.matricula} | "
+            f"Comissões: R$ {total:.2f}"
+        )
+
+    print("\n--- PAGAMENTOS REGISTRADOS ---")
+
+    for pagamento in pagamentos:
+        print(
+            f"Cliente: {pagamento['cliente_cpf']} | "
+            f"Aluguel: R$ {pagamento['valor_aluguel']:.2f} | "
+            f"Multa: R$ {pagamento['multa']:.2f} | "
+            f"Comissão: R$ {pagamento['comissao']:.2f} | "
+            f"Total: R$ {pagamento['valor_total']:.2f} | "
+            f"Data: {pagamento['data_pagamento']}"
+        )
 
 
 def menu():
@@ -271,6 +417,9 @@ def menu():
         print("5 - Realizar locação")
         print("6 - Listar locações")
         print("7 - Registrar devolução")
+        print("8 - Cadastrar funcionário")
+        print("9 - Listar funcionários")
+        print("10 - Consultar comissões")
         print("0 - Sair")
         print("========================================")
 
@@ -297,6 +446,15 @@ def menu():
 
             elif opcao == "7":
                 registrar_devolucao()
+
+            elif opcao == "8":
+                cadastrar_funcionario()
+
+            elif opcao == "9":
+                listar_funcionarios()
+
+            elif opcao == "10":
+                consultar_comissoes()
 
             elif opcao == "0":
                 print("Sistema encerrado. Até logo!")
