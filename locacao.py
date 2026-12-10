@@ -1,16 +1,26 @@
 
 from datetime import date, timedelta
 
+from excecoes import (
+    CarroIndisponivelError,
+    LocacaoInvalidaError
+)
+
 
 class Locacao:
     MULTA_DIARIA = 50.00
 
     def __init__(self, cliente, carro, dias, funcionario=None):
+
         if not carro.disponivel:
-            raise ValueError("Este carro não está disponível.")
+            raise CarroIndisponivelError(
+                "Este carro não está disponível."
+            )
 
         if dias <= 0:
-            raise ValueError("A locação deve ter pelo menos 1 dia.")
+            raise LocacaoInvalidaError(
+                "A locação deve ter pelo menos 1 dia."
+            )
 
         self.__cliente = cliente
         self.__carro = carro
@@ -113,7 +123,6 @@ class Locacao:
         )
 
     def para_dicionario(self):
-        """Transforma a locação em um dicionário para o JSON."""
         return {
             "cliente_cpf": self.__cliente.cpf,
             "carro_placa": self.__carro.placa,
@@ -133,8 +142,6 @@ class Locacao:
     def de_dicionario(
         cls, dados, cliente, carro, funcionario=None
     ):
-        """Reconstrói uma locação usando os objetos relacionados."""
-
         locacao = cls.__new__(cls)
 
         locacao.__cliente = cliente
